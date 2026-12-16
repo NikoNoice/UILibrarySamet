@@ -27,17 +27,30 @@ local SOURCES = {
 }
 
 local function loadCanvas()
+    local problems = {}
     for _, url in ipairs(SOURCES) do
-        local ok, source = pcall(game.HttpGet, game, url)
-        if ok and type(source) == "string" and not source:find("^%s*404") then
-            local chunk, err = loadstring(source)
-            if chunk then
-                return chunk()
+        -- game:HttpGet must be called with ':' inside the pcall; some
+        -- executors error on the bare game.HttpGet lookup.
+        local ok, source = pcall(function()
+            return game:HttpGet(url)
+        end)
+        if not ok then
+            table.insert(problems, url .. " -> download failed: " .. tostring(source))
+        elseif type(source) ~= "string" or source:find("^%s*404") then
+            table.insert(problems, url .. " -> not found")
+        else
+            local chunk, compileError = loadstring(source)
+            if not chunk then
+                error("[Canvas test] Canvas.lua did not compile: " .. tostring(compileError), 0)
             end
-            warn("[Canvas test] could not compile " .. url .. ": " .. tostring(err))
+            local started, result = pcall(chunk)
+            if not started then
+                error("[Canvas test] Canvas.lua failed to start: " .. tostring(result), 0)
+            end
+            return result
         end
     end
-    error("[Canvas test] could not download Canvas.lua")
+    error("[Canvas test] could not download Canvas.lua:\n" .. table.concat(problems, "\n"), 0)
 end
 
 local env = getgenv and getgenv() or _G
