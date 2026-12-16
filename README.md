@@ -6,6 +6,30 @@ A drawing library written in pure Luau and built on GUI instances: Frames, TextL
 local Canvas = loadstring(game:HttpGet("https://raw.githubusercontent.com/NikoNoice/Canvas/main/Canvas.lua"))()
 ```
 
+### Quick test
+
+Run either of these in an executor:
+
+```lua
+-- Boxes (full and corner styles), names, distance and health bars on your own
+-- character (third person) and on NPCs, plus a stats HUD
+loadstring(game:HttpGet("https://raw.githubusercontent.com/NikoNoice/Canvas/main/Examples/TestIndicators.lua"))()
+
+-- Every shape type: gradients, rounded boxes, circles, filled triangles,
+-- an animated path and tweens
+loadstring(game:HttpGet("https://raw.githubusercontent.com/NikoNoice/Canvas/main/Examples/CanvasShowcase.lua"))()
+```
+
+In the indicator test, use these keys:
+- **B** switches between full and corner boxes.
+- **N** toggles names and distance.
+- **H** toggles health bars.
+- **J** toggles demo health, which animates the bars.
+- **V** hides or shows everything.
+- **End** unloads the test.
+
+Running the script again replaces the previous run.
+
 ## Why use it instead of a Drawing shim
 
 | | Typical Lua Drawing shim | Canvas |
@@ -121,7 +145,7 @@ Children's positions are relative to the group. Groups can be nested.
 
 ## Testing in Roblox Studio
 
-`Examples/Studio/` contains a visual test that shows 2D boxes (full and corner styles), names, distance, animated health bars and a stats HUD on NPC rigs:
+You can also test without an executor. `Examples/Studio/` contains a visual test that shows 2D boxes (full and corner styles), names, distance, animated health bars and a stats HUD on NPC rigs:
 
 1. In **ReplicatedStorage**, add a ModuleScript named `Canvas` and paste `Canvas.lua` into it.
 2. In **StarterPlayer > StarterPlayerScripts**, add a LocalScript and paste `Examples/Studio/TargetIndicators.client.lua` into it.
@@ -136,4 +160,4 @@ In Studio, Canvas parents its ScreenGui to **PlayerGui** because CoreGui is off-
 
 ## Tests
 
-`tests/run.sh` runs the test suite with the standalone [Luau CLI](https://github.com/luau-lang/luau/releases), using a mock Roblox environment in `tests/mock_roblox.luau`. The tests cover geometry (including the triangle decomposition), batching, change detection, pooling, groups, culling, tweens and the Drawing-compatible API. They do not check how things look in game.
+`tests/run.sh` runs the library tests and a smoke test of `Examples/TestIndicators.lua` with the standalone [Luau CLI](https://github.com/luau-lang/luau/releases), using a mock Roblox environment in `tests/mock_roblox.luau`. The tests cover geometry (including the triangle decomposition), batching, change detection, pooling, groups, culling, tweens and the Drawing-compatible API. They do not check how things look in game.

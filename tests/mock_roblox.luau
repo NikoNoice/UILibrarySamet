@@ -31,6 +31,9 @@ end
 V2.__index = function(self, key)
     if key == "Magnitude" then
         return math.sqrt(self.X ^ 2 + self.Y ^ 2)
+    elseif key == "Unit" then
+        local m = math.sqrt(self.X ^ 2 + self.Y ^ 2)
+        return Vector2.new(self.X / m, self.Y / m)
     end
     return V2[key]
 end
@@ -69,6 +72,10 @@ function Color3.new(r, g, b)
 end
 function Color3.fromRGB(r, g, b)
     return Color3.new(r / 255, g / 255, b / 255)
+end
+function Color3.fromHSV(h, s, v)
+    assert(h >= 0 and h <= 1 and s >= 0 and s <= 1 and v >= 0 and v <= 1, "fromHSV out of range")
+    return Color3.new(h, s, v) -- colour accuracy doesn't matter for tests
 end
 C3.__eq = function(a, b)
     return a.R == b.R and a.G == b.G and a.B == b.B
@@ -405,3 +412,135 @@ Mock = {
     Services = Services,
     Signal = Signal,
 }
+
+-- Vector3 / CFrame (just enough for the indicator test) ----------------------
+local V3 = datatype("Vector3")
+Vector3 = {}
+function Vector3.new(x, y, z)
+    return setmetatable({ X = x or 0, Y = y or 0, Z = z or 0 }, V3)
+end
+V3.__index = function(self, key)
+    if key == "Magnitude" then
+        return math.sqrt(self.X ^ 2 + self.Y ^ 2 + self.Z ^ 2)
+    end
+    return V3[key]
+end
+V3.__add = function(a, b)
+    return Vector3.new(a.X + b.X, a.Y + b.Y, a.Z + b.Z)
+end
+V3.__sub = function(a, b)
+    return Vector3.new(a.X - b.X, a.Y - b.Y, a.Z - b.Z)
+end
+V3.__mul = function(a, b)
+    if type(b) == "number" then
+        return Vector3.new(a.X * b, a.Y * b, a.Z * b)
+    end
+    return Vector3.new(a.X * b.X, a.Y * b.Y, a.Z * b.Z)
+end
+V3.__div = function(a, b)
+    return Vector3.new(a.X / b, a.Y / b, a.Z / b)
+end
+
+local CF = datatype("CFrame")
+CFrame = {}
+function CFrame.new(x, y, z)
+    return setmetatable({ Position = Vector3.new(x, y, z) }, CF)
+end
+CF.__mul = function(cf, v)
+    return cf.Position + v -- translation only
+end
+
+-- Workspace, camera projection, local player, input ---------------------------
+local WorkspaceService = Services.Workspace
+WorkspaceService.Children = {}
+WorkspaceService.DescendantAdded = Signal()
+WorkspaceService.DescendantRemoving = Signal()
+function WorkspaceService:GetDescendants()
+    local list = {}
+    local function walk(node)
+        for _, child in ipairs(node.Children or {}) do
+            table.insert(list, child)
+            walk(child)
+        end
+    end
+    walk(self)
+    return list
+end
+workspace = WorkspaceService
+
+-- Camera at (0, 0, 20) looking towards -Z; 10 px per stud.
+Camera.CFrame = CFrame.new(0, 0, 20)
+function Camera:WorldToViewportPoint(point)
+    local depth = 20 - point.Z
+    return Vector3.new(500 + point.X * 10, 250 - point.Y * 10, depth), depth > 0
+end
+
+local LocalPlayer = Services.Players.LocalPlayer
+LocalPlayer.Name = "Tester"
+LocalPlayer.DisplayName = "Tester"
+LocalPlayer.CharacterAdded = Signal()
+function Services.Players:GetPlayerFromCharacter(model)
+    if model == LocalPlayer.Character then
+        return LocalPlayer
+    end
+    return model.IsOtherPlayer and {} or nil
+end
+
+Services.UserInputService = { InputBegan = Signal() }
+
+function game:HttpGet(url)
+    HttpRequests = (HttpRequests or 0) + 1
+    if string.find(url, "NikoNoice/Canvas/") then
+        return "404: Not Found" -- not renamed yet
+    end
+    return "-- Canvas.lua source"
+end
+
+-- loadstring("-- Canvas.lua source") hands back the Canvas loader.
+loadstring = function(source)
+    assert(source == "-- Canvas.lua source", "unexpected source: " .. tostring(source))
+    return LoadCanvas
+end
+
+-- Fake humanoid models.
+local function fakeClass(className, props)
+    props.ClassName = className
+    props.Children = props.Children or {}
+    function props:IsA(name)
+        return self.ClassName == name
+    end
+    function props:FindFirstChild(name)
+        for _, child in ipairs(self.Children) do
+            if child.Name == name then
+                return child
+            end
+        end
+        return nil
+    end
+    function props:FindFirstChildOfClass(name)
+        for _, child in ipairs(self.Children) do
+            if child.ClassName == name then
+                return child
+            end
+        end
+        return nil
+    end
+    function props:WaitForChild(name)
+        return self:FindFirstChild(name)
+    end
+    return props
+end
+
+function MakeRig(name, position, options)
+    options = options or {}
+    local root = fakeClass("Part", { Name = "HumanoidRootPart", Position = position })
+    local humanoid = fakeClass("Humanoid", { Name = "Humanoid", Health = options.Health or 100, MaxHealth = 100 })
+    local model = fakeClass("Model", { Name = name, Children = { root, humanoid }, IsOtherPlayer = options.OtherPlayer })
+    root.Parent, humanoid.Parent = model, model
+    function model:GetBoundingBox()
+        return CFrame.new(position.X, position.Y, position.Z), Vector3.new(4, 5, 2)
+    end
+    model.Parent = WorkspaceService
+    table.insert(WorkspaceService.Children, model)
+    return model, humanoid
+end

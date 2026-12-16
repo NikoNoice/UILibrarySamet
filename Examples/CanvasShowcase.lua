@@ -1,11 +1,30 @@
 -- Canvas showcase: shows every shape type, a group, tweens and a path.
+--
+-- Executor:
+--   loadstring(game:HttpGet("https://raw.githubusercontent.com/NikoNoice/Canvas/main/Examples/CanvasShowcase.lua"))()
 -- Roblox Studio: put Canvas.lua in a ModuleScript named "Canvas" in
--- ReplicatedStorage and run this as a LocalScript. Otherwise it loads
--- Canvas.lua from GitHub.
+-- ReplicatedStorage and run this as a LocalScript.
 
-local CANVAS_URL = "https://raw.githubusercontent.com/NikoNoice/Canvas/main/Canvas.lua"
-local module = game:GetService("ReplicatedStorage"):FindFirstChild("Canvas")
-local Canvas = module and require(module) or loadstring(game:HttpGet(CANVAS_URL))()
+local SOURCES = {
+    "https://raw.githubusercontent.com/NikoNoice/Canvas/main/Canvas.lua",
+    "https://raw.githubusercontent.com/NikoNoice/UILibrarySamet/main/Canvas.lua",
+}
+
+local function loadCanvas()
+    local module = game:GetService("ReplicatedStorage"):FindFirstChild("Canvas")
+    if module and module:IsA("ModuleScript") then
+        return require(module)
+    end
+    for _, url in ipairs(SOURCES) do
+        local ok, source = pcall(game.HttpGet, game, url)
+        if ok and type(source) == "string" and not source:find("^%s*404") then
+            return loadstring(source)()
+        end
+    end
+    error("[Canvas showcase] could not download Canvas.lua")
+end
+
+local Canvas = loadCanvas()
 
 local RunService = game:GetService("RunService")
 local camera = workspace.CurrentCamera
