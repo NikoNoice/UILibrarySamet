@@ -3,7 +3,7 @@
 A drawing library written in pure Luau and built on GUI instances: Frames, TextLabels, ImageLabels and UIStroke, inside one ScreenGui parented to `gethui()`. You can use it in place of the common `Drawing` API, and it adds extra shapes and effects.
 
 ```lua
-local Canvas = loadstring(game:HttpGet("https://raw.githubusercontent.com/NikoNoice/UILibrarySamet/main/Canvas.lua"))()
+local Canvas = loadstring(game:HttpGet("https://raw.githubusercontent.com/NikoNoice/Canvas/main/Canvas.lua"))()
 ```
 
 ## Why use it instead of a Drawing shim
@@ -118,6 +118,21 @@ Children's positions are relative to the group. Groups can be nested.
 - `Group.Clip` cannot clip rotated objects (lines, triangles, rotated squares), because Roblox doesn't clip rotated GUI.
 - Filled `Path` shapes and `Quad`s must be convex.
 - `Image.Data` (raw image bytes) needs the `writefile` and `getcustomasset` functions. Without them, use `Image = "rbxassetid://..."`.
+
+## Testing in Roblox Studio
+
+`Examples/Studio/` contains a visual test that shows 2D boxes (full and corner styles), names, distance, animated health bars and a stats HUD on NPC rigs:
+
+1. In **ReplicatedStorage**, add a ModuleScript named `Canvas` and paste `Canvas.lua` into it.
+2. In **StarterPlayer > StarterPlayerScripts**, add a LocalScript and paste `Examples/Studio/TargetIndicators.client.lua` into it.
+3. In **ServerScriptService**, add a Script and paste `Examples/Studio/NPCDriver.server.lua` into it. This makes the rigs walk around and lose and regain health.
+4. On the **Avatar** tab, use **Rig Builder** to add a few rigs to Workspace, then press **Play**.
+
+Keys: **B** switches between full and corner boxes, **N** toggles names, **H** toggles health bars and **V** hides or shows everything. Player characters are not tracked.
+
+`Examples/CanvasShowcase.lua` draws every shape type, including filled triangles, gradients and an animated path. It works as a LocalScript in Studio when the `Canvas` ModuleScript is present.
+
+In Studio, Canvas parents its ScreenGui to **PlayerGui** because CoreGui is off-limits there. You can inspect everything it creates in the Explorer while the game runs.
 
 ## Tests
 

@@ -1,8 +1,11 @@
--- Canvas showcase: run in an executor to see every shape type.
--- Point CANVAS_URL at the raw Canvas.lua (or use readfile for a local copy).
+-- Canvas showcase: shows every shape type, a group, tweens and a path.
+-- Roblox Studio: put Canvas.lua in a ModuleScript named "Canvas" in
+-- ReplicatedStorage and run this as a LocalScript. Otherwise it loads
+-- Canvas.lua from GitHub.
 
-local CANVAS_URL = "https://raw.githubusercontent.com/NikoNoice/UILibrarySamet/main/Canvas.lua"
-local Canvas = loadstring(game:HttpGet(CANVAS_URL))()
+local CANVAS_URL = "https://raw.githubusercontent.com/NikoNoice/Canvas/main/Canvas.lua"
+local module = game:GetService("ReplicatedStorage"):FindFirstChild("Canvas")
+local Canvas = module and require(module) or loadstring(game:HttpGet(CANVAS_URL))()
 
 local RunService = game:GetService("RunService")
 local camera = workspace.CurrentCamera

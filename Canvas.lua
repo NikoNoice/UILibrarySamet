@@ -66,7 +66,11 @@ local RunService = getService("RunService")
 local TweenService = getService("TweenService")
 local TextService = getService("TextService")
 local Players = getService("Players")
-local CoreGui = getService("CoreGui")
+-- CoreGui may be off-limits (e.g. a LocalScript in Studio); mountRoot falls back.
+local CoreGui = nil
+pcall(function()
+    CoreGui = getService("CoreGui")
+end)
 local Workspace = getService("Workspace")
 
 local Vector2new = Vector2.new
@@ -247,7 +251,7 @@ local function mountRoot(gui)
         pcall(protect, gui)
     end
 
-    if pcall(function()
+    if CoreGui and pcall(function()
         gui.Parent = CoreGui
     end) then
         return
